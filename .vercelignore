@@ -1,13 +1,16 @@
 .venv
+venv
 node_modules
 frontend
 .next
 out
 data/docs
+data/chroma
 backend/static
-render.yaml
+extras
 scripts
 __pycache__
 *.pyc
 .env
 .env.local
+*.md
