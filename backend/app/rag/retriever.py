@@ -1,7 +1,10 @@
 ﻿"""Lazy NumPy retrieval index for Vercel and local serverless-compatible runtime."""
 
 from __future__ import annotations
+import os
+import shutil
 
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import json
 import os
 from dataclasses import dataclass
@@ -51,8 +54,17 @@ def normalize_crop(crop: str | None) -> str | None:
 def _get_embedder(model_name: str) -> TextEmbedding:
     settings = get_settings()
     cache_dir = settings.model_cache_dir
-    os.environ.setdefault("FASTEMBED_CACHE_PATH", str(cache_dir))
-    return TextEmbedding(model_name=model_name, cache_dir=str(cache_dir))
+    if os.getenv("VERCEL"):
+        tmp_dir = Path("/tmp/models_cache")
+        if not tmp_dir.exists():
+            shutil.copytree(cache_dir, tmp_dir)
+        cache_dir = tmp_dir
+    os.environ["FASTEMBED_CACHE_PATH"] = str(cache_dir)
+    return TextEmbedding(
+        model_name=model_name,
+        cache_dir=str(cache_dir),
+        local_files_only=True,
+    )
 
 
 @lru_cache
