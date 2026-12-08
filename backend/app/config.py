@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
     GROQ_SAFETY_MODEL: str = "openai/gpt-oss-safeguard-20b"
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    USE_LLM_TOOL_CALLING: bool = False
 
     # RAG / Embeddings
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"

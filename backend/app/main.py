@@ -11,14 +11,17 @@ Pipeline mapping (VTU 5th Sem AI Project Syllabus):
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
+import time
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from groq import Groq, RateLimitError
+from groq import BadRequestError, Groq, RateLimitError
 from pydantic import ValidationError
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -26,7 +29,7 @@ from slowapi.util import get_remote_address
 
 from app.config import get_settings
 from app.rag.retriever import RetrievedChunk, _get_collection, retrieve
-from app.safety.guard import check_safety
+from app.safety.guard import check_layer1_fast, check_layer2_safeguard
 from app.schemas import (
     AdviceSection,
     ChatRequest,
@@ -37,9 +40,21 @@ from app.schemas import (
     SourceCitation,
 )
 from app.tools.districts import DISTRICT_NAMES, KARNATAKA_DISTRICTS, get_district_coords
-from app.tools.weather import TOOL_DEFINITIONS, execute_tool
+from app.tools.weather import (
+    TOOL_DEFINITIONS,
+    execute_tool,
+    fetch_district_weather_bundle,
+)
 
 settings = get_settings()
+_groq_client: Groq | None = None
+
+
+def _get_groq_client() -> Groq:
+    global _groq_client
+    if _groq_client is None:
+        _groq_client = Groq(api_key=settings.GROQ_API_KEY)
+    return _groq_client
 
 # Per-IP rate limiter (slowapi)
 limiter = Limiter(key_func=get_remote_address)
@@ -108,11 +123,12 @@ def _build_escalation(district: str, include_emergency: bool = False) -> Escalat
 
 def _format_rag_context(chunks: list[RetrievedChunk]) -> str:
     blocks = []
-    for idx, ch in enumerate(chunks, start=1):
+    for idx, ch in enumerate(chunks[:4], start=1):
         page_info = f"Page {ch.page}" if ch.page else "Web Article"
+        excerpt = ch.text[:700].strip()
         blocks.append(
-            f"[Source #{idx}] {ch.source_title} | {ch.publisher} ({ch.publish_date}, {page_info}) | URL: {ch.url}\n"
-            f"Excerpt:\n{ch.text}"
+            f"[Source #{idx}] {ch.source_title} | {ch.publisher} ({ch.publish_date}, {page_info})\n"
+            f"Excerpt: {excerpt}"
         )
     return "\n\n---\n\n".join(blocks)
 
@@ -148,140 +164,122 @@ def _dedupe_sources(
 
 
 def _extract_json_object(text: str) -> str:
-    """Pull the first top-level JSON object from model text output."""
+    """Strip reasoning/fences and keep text from first '{' to last '}'."""
     cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
-    match = re.search(r"\{.*\}", cleaned, re.DOTALL)
-    return match.group(0) if match else cleaned
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        return cleaned[start : end + 1]
+    return cleaned
 
 
-def _run_groq_advisory(
-    req: ChatRequest, chunks: list[RetrievedChunk]
-) -> tuple[LLMAdvisoryOutput | None, str, dict[str, Any] | None, dict[str, Any] | None]:
-    """
-    Pipeline Steps 2 & 4:
-    Run Groq LLM with function calling (max 3 tool iterations) and structured JSON output.
-    Retries once on Pydantic/JSON validation failure.
-    """
-    client = Groq(api_key=settings.GROQ_API_KEY)
-    district_info = get_district_coords(req.district) or {
-        "name": req.district,
-        "lat": 12.9716,
-        "lon": 77.5946,
-    }
-    rag_context = _format_rag_context(chunks)
+def _extract_failed_generation(exc: BadRequestError) -> str | None:
+    """Extract Groq error.failed_generation string if present on a 400 error."""
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        err = body.get("error")
+        if isinstance(err, dict) and err.get("failed_generation"):
+            return str(err["failed_generation"])
+    msg = str(exc)
+    if "failed_generation" in msg:
+        m = re.search(r"'failed_generation':\s*(['\"])(.*?)\1", msg, re.DOTALL)
+        if m:
+            return m.group(2)
+    return None
 
-    system_prompt = (
-        "You are a helpful crop disease advisory assistant for Karnataka farmers.\n"
-        "STRICT RULES:\n"
-        "1. Answer ONLY using facts from the RETRIEVED OFFICIAL SOURCES below and LIVE WEATHER TOOL results.\n"
-        "2. NEVER invent pesticide names, chemical dosages, or disease facts not present in the retrieved sources.\n"
-        "3. Cite source numbers inline (e.g. [Source #1]) in your explanations and advice items.\n"
-        "4. Use simple, clear English suitable for farmers.\n"
-        "5. If the farmer's symptom description is brief or ambiguous, include ONE clear follow_up_question.\n"
-        "6. Call the weather tools (get_weather_forecast, get_spray_window, get_disease_risk_hint) using the "
-        "district coordinates provided (or geocode_location if the farmer mentions a different Karnataka town) "
-        "so your weather_note reflects live conditions and safe spraying advice. If a weather tool reports "
-        "unavailable, state clearly in weather_note that live weather data was unavailable.\n"
-        "7. Your FINAL response (after any tool calls) MUST be ONLY a valid JSON object matching this exact schema:\n"
-        "{\n"
-        '  "likely_issues": [{"name": "string", "confidence": "high|medium|low", "why": "string with [Source #N]"}],\n'
-        '  "advice": {"cultural": ["string"], "biological": ["string"], "chemical": ["string"]},\n'
-        '  "follow_up_question": "string or null",\n'
-        '  "weather_note": "string summarizing weather, spray window, and weather-based risk indicator (not a diagnosis)",\n'
-        '  "cited_source_numbers": [1, 2]\n'
-        "}\n"
-    )
 
-    user_prompt = (
-        f"Farmer Context:\n"
-        f"- State: {settings.DEFAULT_STATE}\n"
-        f"- District: {req.district} (lat={district_info['lat']}, lon={district_info['lon']})\n"
-        f"- Crop: {req.crop}\n"
-        f"- Growth Stage: {req.growth_stage}\n\n"
-        f"Farmer Message: {req.message}\n\n"
-        f"RETRIEVED OFFICIAL SOURCES:\n{rag_context}"
-    )
-
-    messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
-    for h in req.history[-6:]:
-        messages.append({"role": h.role, "content": h.content})
-    messages.append({"role": "user", "content": user_prompt})
-
-    spray_window_data: dict[str, Any] | None = None
-    disease_risk_data: dict[str, Any] | None = None
-
-    # Tool-calling loop (max 3 iterations)
-    assistant_text = ""
-    for _ in range(3):
-        completion = client.chat.completions.create(
-            model=settings.GROQ_MODEL,
-            messages=messages,
-            tools=TOOL_DEFINITIONS,
-            tool_choice="auto",
-            temperature=0.2,
-            max_tokens=2048,
-            reasoning_effort="low",
-        )
-        msg = completion.choices[0].message
-        tool_calls = getattr(msg, "tool_calls", None) or []
-
-        if not tool_calls:
-            assistant_text = msg.content or ""
-            break
-
-        messages.append({
-            "role": "assistant",
-            "content": msg.content or "",
-            "tool_calls": [
-                {
-                    "id": tc.id,
-                    "type": "function",
-                    "function": {
-                        "name": tc.function.name,
-                        "arguments": tc.function.arguments,
+ADVISORY_JSON_SCHEMA: dict[str, Any] = {
+    "name": "advisory",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "properties": {
+            "likely_issues": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+                        "why": {"type": "string"},
                     },
-                }
-                for tc in tool_calls
-            ],
-        })
+                    "required": ["name", "confidence", "why"],
+                    "additionalProperties": False,
+                },
+            },
+            "advice": {
+                "type": "object",
+                "properties": {
+                    "cultural": {"type": "array", "items": {"type": "string"}},
+                    "biological": {"type": "array", "items": {"type": "string"}},
+                    "chemical": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["cultural", "biological", "chemical"],
+                "additionalProperties": False,
+            },
+            "follow_up_question": {"type": ["string", "null"]},
+            "weather_note": {"type": "string"},
+            "cited_source_numbers": {"type": "array", "items": {"type": "integer"}},
+        },
+        "required": [
+            "likely_issues",
+            "advice",
+            "follow_up_question",
+            "weather_note",
+            "cited_source_numbers",
+        ],
+        "additionalProperties": False,
+    },
+}
 
-        for tc in tool_calls:
-            result_str = execute_tool(tc.function.name, tc.function.arguments)
-            try:
-                parsed_tool = json.loads(result_str)
-                if tc.function.name == "get_spray_window":
-                    spray_window_data = parsed_tool
-                elif tc.function.name == "get_disease_risk_hint":
-                    disease_risk_data = parsed_tool
-            except Exception:
-                pass
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tc.id,
-                "name": tc.function.name,
-                "content": result_str,
-            })
-    else:
-        # Final call without tools after max 3 tool iterations
-        final_comp = client.chat.completions.create(
+
+def _call_structured_advisory(
+    client: Groq,
+    messages: list[dict[str, Any]],
+) -> tuple[LLMAdvisoryOutput | None, str]:
+    """
+    Single structured-output LLM call (NO tools parameter).
+    Uses json_schema strict mode first, checks error.failed_generation on 400,
+    falls back to json_object + one fast retry if needed.
+    """
+    assistant_text = ""
+    try:
+        comp = client.chat.completions.create(
             model=settings.GROQ_MODEL,
             messages=messages,
             temperature=0.2,
-            max_tokens=2048,
+            max_completion_tokens=1200,
             reasoning_effort="low",
-            response_format={"type": "json_object"},
+            response_format={"type": "json_schema", "json_schema": ADVISORY_JSON_SCHEMA},
         )
-        assistant_text = final_comp.choices[0].message.content or ""
+        assistant_text = comp.choices[0].message.content or ""
+    except BadRequestError as exc:
+        fg = _extract_failed_generation(exc)
+        if fg:
+            try:
+                validated = LLMAdvisoryOutput.model_validate_json(_extract_json_object(fg))
+                return validated, fg
+            except Exception:
+                assistant_text = fg
+        if not assistant_text:
+            comp = client.chat.completions.create(
+                model=settings.GROQ_MODEL,
+                messages=messages,
+                temperature=0.2,
+                max_completion_tokens=1200,
+                reasoning_effort="low",
+                response_format={"type": "json_object"},
+            )
+            assistant_text = comp.choices[0].message.content or ""
 
-    # Parse and validate structured JSON; retry once on failure
     for attempt in range(2):
         try:
             json_str = _extract_json_object(assistant_text)
             validated = LLMAdvisoryOutput.model_validate_json(json_str)
-            return validated, assistant_text, spray_window_data, disease_risk_data
+            return validated, assistant_text
         except (ValidationError, ValueError, json.JSONDecodeError) as err:
             if attempt == 0:
                 repair_comp = client.chat.completions.create(
@@ -294,7 +292,7 @@ def _run_groq_advisory(
                                 '{"likely_issues":[{"name":"","confidence":"high|medium|low","why":""}],'
                                 '"advice":{"cultural":[],"biological":[],"chemical":[]},'
                                 '"follow_up_question":null,"weather_note":"","cited_source_numbers":[1]}. '
-                                "Output JSON only."
+                                "Respond with a JSON object only."
                             ),
                         },
                         {
@@ -303,13 +301,115 @@ def _run_groq_advisory(
                         },
                     ],
                     temperature=0.0,
-                    max_tokens=1600,
+                    max_completion_tokens=1000,
                     reasoning_effort="low",
                     response_format={"type": "json_object"},
                 )
                 assistant_text = repair_comp.choices[0].message.content or assistant_text
 
-    return None, assistant_text, spray_window_data, disease_risk_data
+    return None, assistant_text
+
+
+def _run_groq_advisory(
+    req: ChatRequest,
+    chunks: list[RetrievedChunk],
+    weather_bundle: dict[str, Any] | None = None,
+) -> tuple[LLMAdvisoryOutput | None, str, dict[str, Any] | None, dict[str, Any] | None]:
+    """
+    Pipeline Steps 2 & 4:
+    Never sends tools and response_format in the same request.
+    By default (USE_LLM_TOOL_CALLING=false), uses pre-fetched LIVE WEATHER DATA
+    and makes ONE structured-output Groq call.
+    """
+    client = _get_groq_client()
+    top_chunks = chunks[:4]
+    rag_context = _format_rag_context(top_chunks)
+
+    district_info = get_district_coords(req.district) or {
+        "name": req.district,
+        "lat": 12.9716,
+        "lon": 77.5946,
+    }
+
+    spray_window_data: dict[str, Any] | None = (
+        weather_bundle.get("spray_window") if weather_bundle else None
+    )
+    disease_risk_data: dict[str, Any] | None = (
+        weather_bundle.get("disease_risk") if weather_bundle else None
+    )
+
+    weather_block = ""
+    if weather_bundle and not settings.USE_LLM_TOOL_CALLING:
+        weather_block = (
+            "\n\nLIVE WEATHER DATA (Open-Meteo + Rule-Based Risk Indicator):\n"
+            + json.dumps(
+                {
+                    "district": weather_bundle.get("district"),
+                    "forecast": weather_bundle.get("forecast"),
+                    "spray_window": spray_window_data,
+                    "disease_risk": disease_risk_data,
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    system_prompt = (
+        "You are a helpful crop disease advisory assistant for Karnataka farmers.\n"
+        "STRICT RULES:\n"
+        "1. Answer ONLY using facts from the RETRIEVED OFFICIAL SOURCES and LIVE WEATHER DATA below.\n"
+        "2. NEVER invent pesticide names, chemical dosages, or disease facts not present in the retrieved sources.\n"
+        "3. Cite source numbers inline (e.g. [Source #1]) in your explanations and advice items.\n"
+        "4. Use simple, clear English suitable for farmers.\n"
+        "5. If the symptom description is brief or ambiguous, include ONE clear follow_up_question; otherwise null.\n"
+        "6. Summarize live weather, safe spraying window, and weather-based risk indicator (not a diagnosis) in weather_note.\n"
+        "7. Respond with a JSON object only matching the required schema."
+    )
+
+    user_prompt = (
+        f"Farmer Context:\n"
+        f"- State: {settings.DEFAULT_STATE}\n"
+        f"- District: {req.district} (lat={district_info['lat']}, lon={district_info['lon']})\n"
+        f"- Crop: {req.crop}\n"
+        f"- Growth Stage: {req.growth_stage}\n\n"
+        f"Farmer Message: {req.message}\n\n"
+        f"RETRIEVED OFFICIAL SOURCES:\n{rag_context}"
+        f"{weather_block}"
+    )
+
+    messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    for h in req.history[-4:]:
+        messages.append({"role": h.role, "content": h.content})
+    messages.append({"role": "user", "content": user_prompt})
+
+    # Optional syllabus demonstration mode: separate tool-calling pass (NO response_format)
+    if settings.USE_LLM_TOOL_CALLING:
+        tool_messages = list(messages)
+        tool_comp = client.chat.completions.create(
+            model=settings.GROQ_MODEL,
+            messages=tool_messages,
+            tools=TOOL_DEFINITIONS,
+            tool_choice="auto",
+            temperature=0.2,
+            max_completion_tokens=800,
+            reasoning_effort="low",
+        )
+        t_msg = tool_comp.choices[0].message
+        tool_calls = getattr(t_msg, "tool_calls", None) or []
+        if tool_calls:
+            tool_results: list[dict[str, Any]] = []
+            for tc in tool_calls:
+                result_str = execute_tool(tc.function.name, tc.function.arguments)
+                tool_results.append({"tool": tc.function.name, "result": json.loads(result_str)})
+                if tc.function.name == "get_spray_window":
+                    spray_window_data = tool_results[-1]["result"]
+                elif tc.function.name == "get_disease_risk_hint":
+                    disease_risk_data = tool_results[-1]["result"]
+            messages[-1]["content"] += "\n\nLIVE WEATHER TOOL RESULTS:\n" + json.dumps(
+                tool_results, ensure_ascii=False
+            )
+
+    validated, raw_text = _call_structured_advisory(client, messages)
+    return validated, raw_text, spray_window_data, disease_risk_data
 
 
 @app.get("/health")
@@ -345,43 +445,101 @@ def get_meta() -> dict[str, Any]:
 
 @app.post("/api/chat", response_model=ChatResponse)
 @limiter.limit(f"{settings.RATE_LIMIT_PER_MIN}/minute")
-def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
+async def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
     """
     Main chat pipeline:
-    Safety screening -> RAG retrieval -> (No-source gate) -> Groq LLM + Open-Meteo tools -> Validated JSON.
+    1. Sync Layer 1 emergency/injection rules (immediate return on hit)
+    2. Parallel retrieval + weather fetch (+ fast safeguard check if no strong match)
+    3. No-source gate
+    4. ONE structured-output Groq call (no tools+JSON mixed)
     """
+    t_start = time.perf_counter()
     escalation = _build_escalation(body.district, include_emergency=False)
 
-    # 1. Safety screening BEFORE retrieval or LLM
-    safety = check_safety(body.message)
-    if safety.action == "emergency":
-        return ChatResponse(
-            status="emergency",
-            plain_text=safety.message,
-            safety_notice="EMERGENCY: Seek immediate medical/emergency help. Do not wait.",
-            escalation=_build_escalation(body.district, include_emergency=True),
+    # 1. Synchronous Layer 1 emergency & prompt-injection check
+    t0 = time.perf_counter()
+    l1 = check_layer1_fast(body.message)
+    t_l1 = time.perf_counter() - t0
+    if l1 is not None:
+        print(
+            f"[TIMING] crop={body.crop} district={body.district} status={l1.action} | "
+            f"safety_l1={t_l1:.3f}s total={time.perf_counter() - t_start:.3f}s"
         )
-    if safety.action == "refused":
+        if l1.action == "emergency":
+            return ChatResponse(
+                status="emergency",
+                plain_text=l1.message,
+                safety_notice="EMERGENCY: Seek immediate medical/emergency help. Do not wait.",
+                escalation=_build_escalation(body.district, include_emergency=True),
+            )
         return ChatResponse(
             status="refused",
-            plain_text=safety.message,
-            safety_notice=SAFETY_NOTICE,
-            escalation=escalation,
-        )
-    if safety.action == "off_topic":
-        return ChatResponse(
-            status="off_topic",
-            plain_text=safety.message,
+            plain_text=l1.message,
             safety_notice=SAFETY_NOTICE,
             escalation=escalation,
         )
 
-    # 2. Guidance retrieval (own RAG with fastembed + ChromaDB)
+    # 2. RAG retrieval + parallel live weather fetch (+ safeguard check if no strong match)
     msg_clean = body.message.strip()
     retrieval_query = msg_clean if len(msg_clean.split()) >= 3 else f"{body.crop} {msg_clean}".strip()
-    chunks = retrieve(retrieval_query, crop=body.crop)
 
+    ts_ret = time.perf_counter()
+    chunks = await run_in_threadpool(retrieve, retrieval_query, body.crop, 4)
+    t_ret = time.perf_counter() - ts_ret
+
+    async def _timed_weather() -> tuple[dict[str, Any] | None, float]:
+        if settings.USE_LLM_TOOL_CALLING:
+            return None, 0.0
+        ts = time.perf_counter()
+        res = await run_in_threadpool(fetch_district_weather_bundle, body.district, body.crop)
+        return res, time.perf_counter() - ts
+
+    async def _timed_l2() -> tuple[Any, float]:
+        ts = time.perf_counter()
+        res = await run_in_threadpool(check_layer2_safeguard, body.message)
+        return res, time.perf_counter() - ts
+
+    strong_match = bool(chunks) and chunks[0].score >= (settings.SIMILARITY_THRESHOLD + 0.04)
+    if strong_match:
+        weather_bundle, t_wx = await _timed_weather()
+        l2 = None
+        t_l2 = 0.0
+    else:
+        (weather_bundle, t_wx), (l2, t_l2) = await asyncio.gather(_timed_weather(), _timed_l2())
+
+    if l2 is not None:
+        if l2.action == "refused":
+            print(
+                f"[TIMING] crop={body.crop} district={body.district} status=refused | "
+                f"safety_l1={t_l1:.3f}s retrieval={t_ret:.3f}s weather={t_wx:.3f}s "
+                f"safety_l2={t_l2:.3f}s total={time.perf_counter() - t_start:.3f}s"
+            )
+            return ChatResponse(
+                status="refused",
+                plain_text=l2.message,
+                safety_notice=SAFETY_NOTICE,
+                escalation=escalation,
+            )
+        if l2.action == "off_topic":
+            print(
+                f"[TIMING] crop={body.crop} district={body.district} status=off_topic | "
+                f"safety_l1={t_l1:.3f}s retrieval={t_ret:.3f}s weather={t_wx:.3f}s "
+                f"safety_l2={t_l2:.3f}s total={time.perf_counter() - t_start:.3f}s"
+            )
+            return ChatResponse(
+                status="off_topic",
+                plain_text=l2.message,
+                safety_notice=SAFETY_NOTICE,
+                escalation=escalation,
+            )
+
+    # 3. No-source gate
     if not chunks:
+        print(
+            f"[TIMING] crop={body.crop} district={body.district} status=no_source | "
+            f"safety_l1={t_l1:.3f}s retrieval={t_ret:.3f}s weather={t_wx:.3f}s "
+            f"safety_l2={t_l2:.3f}s total={time.perf_counter() - t_start:.3f}s"
+        )
         return ChatResponse(
             status="no_source",
             plain_text=(
@@ -395,15 +553,18 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
             escalation=escalation,
         )
 
-    # 3. Groq LLM + Function Calling (Open-Meteo) + Structured JSON validation
+    # 4. ONE final structured-output Groq LLM call
     if not settings.GROQ_API_KEY:
         return JSONResponse(
             status_code=503,
             content={"detail": "GROQ_API_KEY is not configured on the server."},
         )
 
+    t_llm_start = time.perf_counter()
     try:
-        structured, raw_text, spray_window, disease_risk = _run_groq_advisory(body, chunks)
+        structured, raw_text, spray_window, disease_risk = await run_in_threadpool(
+            _run_groq_advisory, body, chunks, weather_bundle
+        )
     except RateLimitError:
         return JSONResponse(
             status_code=429,
@@ -419,9 +580,16 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
             status_code=502,
             content={"detail": f"Advisory generation error: {exc}"},
         )
+    t_llm = time.perf_counter() - t_llm_start
+    t_total = time.perf_counter() - t_start
 
     if structured is not None:
-        sources = _dedupe_sources(chunks, structured.cited_source_numbers)
+        print(
+            f"[TIMING] crop={body.crop} district={body.district} status=advisory | "
+            f"safety_l1={t_l1:.3f}s retrieval={t_ret:.3f}s weather={t_wx:.3f}s "
+            f"safety_l2={t_l2:.3f}s llm={t_llm:.3f}s total={t_total:.3f}s"
+        )
+        sources = _dedupe_sources(chunks[:4], structured.cited_source_numbers)
         return ChatResponse(
             status="advisory",
             likely_issues=structured.likely_issues,
@@ -435,6 +603,11 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
             escalation=escalation,
         )
 
+    print(
+        f"[TIMING] crop={body.crop} district={body.district} status=fallback_text | "
+        f"safety_l1={t_l1:.3f}s retrieval={t_ret:.3f}s weather={t_wx:.3f}s "
+        f"safety_l2={t_l2:.3f}s llm={t_llm:.3f}s total={t_total:.3f}s"
+    )
     # Graceful fallback to plain text if JSON validation failed twice
     return ChatResponse(
         status="fallback_text",
@@ -443,7 +616,7 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
         weather_note="",
         spray_window=spray_window,
         disease_risk=disease_risk,
-        sources=_dedupe_sources(chunks),
+        sources=_dedupe_sources(chunks[:4]),
         safety_notice=SAFETY_NOTICE,
         escalation=escalation,
         plain_text=raw_text or "Unable to format structured advisory. Please contact your nearest KVK.",

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import httpx
@@ -424,3 +425,43 @@ def execute_tool(name: str, arguments_json: str) -> str:
         res = {"error": f"Unknown tool: {name}"}
 
     return json.dumps(res, ensure_ascii=False)
+
+
+def fetch_district_weather_bundle(district: str, crop: str) -> dict[str, Any]:
+    """
+    Directly look up district coordinates and fetch forecast, spray window,
+    and rule-based disease risk hint (cached 10 min per district).
+    """
+    info = get_district_coords(district) or {
+        "name": district,
+        "lat": 12.9716,
+        "lon": 77.5946,
+    }
+    lat = float(info["lat"])
+    lon = float(info["lon"])
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_future = pool.submit(get_weather_forecast, lat, lon, 3)
+        s_future = pool.submit(get_spray_window, lat, lon)
+        forecast = f_future.result()
+        spray_window = s_future.result()
+
+    cur = forecast.get("current") or {}
+    daily = forecast.get("daily") or []
+    humidity = float(cur.get("humidity_pct") or forecast.get("avg_humidity_pct") or 70.0)
+    temperature = float(cur.get("temperature_c") or 26.0)
+    rainfall = float(
+        cur.get("precipitation_mm")
+        if cur.get("precipitation_mm") is not None
+        else ((daily[0].get("rainfall_mm") if daily else 0.0) or 0.0)
+    )
+    disease_risk = get_disease_risk_hint(crop, humidity, temperature, rainfall)
+
+    return {
+        "district": info["name"],
+        "lat": lat,
+        "lon": lon,
+        "forecast": forecast,
+        "spray_window": spray_window,
+        "disease_risk": disease_risk,
+    }
