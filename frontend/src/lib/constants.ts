@@ -1,0 +1,70 @@
+import { CropOption } from "@/types/chat";
+
+export const DEFAULT_DISTRICTS: string[] = [
+  "Bagalkot",
+  "Ballari",
+  "Belagavi",
+  "Bengaluru Rural",
+  "Bengaluru Urban",
+  "Bidar",
+  "Chamarajanagar",
+  "Chikkaballapur",
+  "Chikkamagaluru",
+  "Chitradurga",
+  "Dakshina Kannada",
+  "Davanagere",
+  "Dharwad",
+  "Gadag",
+  "Hassan",
+  "Haveri",
+  "Kalaburagi",
+  "Kodagu",
+  "Kolar",
+  "Koppal",
+  "Mandya",
+  "Mysuru",
+  "Raichur",
+  "Ramanagara",
+  "Shivamogga",
+  "Tumakuru",
+  "Udupi",
+  "Uttara Kannada",
+  "Vijayanagara",
+  "Vijayapura",
+  "Yadgir",
+];
+
+export const DEFAULT_CROPS: CropOption[] = [
+  { id: "ragi", label: "Ragi (Finger Millet)" },
+  { id: "rice", label: "Rice / Paddy" },
+  { id: "maize", label: "Maize" },
+  { id: "jowar", label: "Jowar (Sorghum)" },
+  { id: "tur", label: "Tur / Redgram (Pigeonpea)" },
+  { id: "groundnut", label: "Groundnut" },
+  { id: "sugarcane", label: "Sugarcane" },
+  { id: "cotton", label: "Cotton" },
+  { id: "tomato", label: "Tomato" },
+  { id: "chilli", label: "Chilli" },
+  { id: "arecanut", label: "Arecanut" },
+  { id: "coconut", label: "Coconut" },
+  { id: "banana", label: "Banana" },
+  { id: "grapes", label: "Grapes" },
+  { id: "pomegranate", label: "Pomegranate" },
+  { id: "mango", label: "Mango" },
+  { id: "potato", label: "Potato" },
+  { id: "onion", label: "Onion" },
+];
+
+export const DEFAULT_GROWTH_STAGES: string[] = [
+  "sowing",
+  "vegetative",
+  "flowering",
+  "fruiting/grain filling",
+  "harvest",
+];
+
+export const QUICK_PROMPTS: string[] = [
+  "Yellow spots on leaves",
+  "White powder on leaves",
+  "Wilting plant",
+];
