@@ -1,9 +1,6 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "public",
-  "cleanUrls": true,
-  "trailingSlash": true,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/health", "destination": "/api/index" }
@@ -11,7 +8,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{backend/app/**,data/index/**,models_cache/**,data/docs/sources.json}"
+      "includeFiles": "{backend/app/**,data/index/**,models_cache/**}"
     }
   }
 }
