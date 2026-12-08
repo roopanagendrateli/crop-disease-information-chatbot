@@ -1,0 +1,984 @@
+[
+  {
+    "file": "ppqs_ipm_rice.pdf",
+    "title": "AESA Based IPM Package - Rice",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/rice.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_sorghum.pdf",
+    "title": "AESA Based IPM Package - Sorghum (Jowar)",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/sorghum_0.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "jowar"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_maize.pdf",
+    "title": "AESA Based IPM Package - Maize",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/maize.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "maize"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_redgram.pdf",
+    "title": "AESA Based IPM Package - Red Gram (Tur / Pigeonpea)",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/red_gram.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tur"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_groundnut.pdf",
+    "title": "AESA Based IPM Package - Groundnut",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/groundnut.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "groundnut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_sugarcane.pdf",
+    "title": "AESA Based IPM Package - Sugarcane",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/sugarcane.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "sugarcane"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_cotton.pdf",
+    "title": "AESA Based IPM Package - Cotton",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/cotton.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "cotton"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_tomato.pdf",
+    "title": "AESA Based IPM Package - Tomato",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/tomato.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tomato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_chilli.pdf",
+    "title": "AESA Based IPM Package - Chillies and Capsicum",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/chillies_capsicum.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "chilli"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_arecanut.pdf",
+    "title": "AESA Based IPM Package - Arecanut",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/arecanut.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "arecanut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_coconut.pdf",
+    "title": "AESA Based IPM Package - Coconut",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/coconut.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "coconut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_banana.pdf",
+    "title": "AESA Based IPM Package - Banana",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/banana.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "banana"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_grapes.pdf",
+    "title": "AESA Based IPM Package - Grapes",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/grape.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "grapes"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_pomegranate.pdf",
+    "title": "AESA Based IPM Package - Pomegranate",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/pomegranate.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "pomegranate"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_mango.pdf",
+    "title": "AESA Based IPM Package - Mango",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/mango.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "mango"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_potato.pdf",
+    "title": "AESA Based IPM Package - Potato",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/potato.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "potato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "ppqs_ipm_onion.pdf",
+    "title": "AESA Based IPM Package - Onion",
+    "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS), Govt. of India",
+    "publish_date": "2014",
+    "url": "https://ppqs.gov.in/sites/default/files/onion.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "onion"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "cibrc_major_uses_fungicides.pdf",
+    "title": "Major Uses of Pesticides - Fungicides (CIB&RC Approved)",
+    "publisher": "Central Insecticides Board & Registration Committee (CIB&RC), PPQS",
+    "publish_date": "2026-09-30",
+    "url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice",
+      "ragi",
+      "maize",
+      "jowar",
+      "tur",
+      "groundnut",
+      "sugarcane",
+      "cotton",
+      "tomato",
+      "chilli",
+      "arecanut",
+      "coconut",
+      "banana",
+      "grapes",
+      "pomegranate",
+      "mango",
+      "potato",
+      "onion"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "cibrc_major_uses_biofungicides.pdf",
+    "title": "Major Uses of Pesticides - Bio-Fungicides (CIB&RC Approved)",
+    "publisher": "Central Insecticides Board & Registration Committee (CIB&RC), PPQS",
+    "publish_date": "2026-09-30",
+    "url": "https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice",
+      "ragi",
+      "maize",
+      "jowar",
+      "tur",
+      "groundnut",
+      "sugarcane",
+      "cotton",
+      "tomato",
+      "chilli",
+      "arecanut",
+      "coconut",
+      "banana",
+      "grapes",
+      "pomegranate",
+      "mango",
+      "potato",
+      "onion"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "icar_iimr_finger_millet_pop.pdf",
+    "title": "Recommended Package of Practices - Finger Millet (Ragi)",
+    "publisher": "ICAR - Indian Institute of Millets Research (IIMR)",
+    "publish_date": "n.d.",
+    "url": "https://www.millets.res.in/technologies/1-Recommended_Package_of_Practices-Finger_Millet.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "icar_iimr_finger_millet_brochure.pdf",
+    "title": "Finger Millet (Ragi) Production & Protection Brochure",
+    "publisher": "ICAR - Indian Institute of Millets Research (IIMR)",
+    "publish_date": "n.d.",
+    "url": "https://www.millets.res.in/technologies/brochures/Finger_Millet_Brochure.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "icar_iimr_kharif_sorghum_pop.pdf",
+    "title": "Recommended Package of Practices - Kharif Sorghum (Jowar)",
+    "publisher": "ICAR - Indian Institute of Millets Research (IIMR)",
+    "publish_date": "n.d.",
+    "url": "https://www.millets.res.in/farmer/Recommended_package_of_Practices_Kharif.pdf",
+    "access_date": "2026-12-08",
+    "crops": [
+      "jowar"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_ragi_blast.txt",
+    "title": "Ragi Diseases: Blast (Pyricularia grisea)",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/ragi_diseases/crop_prot_crop%20diseases_cereals_ragi_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_ragi_leaf_blight.txt",
+    "title": "Ragi Diseases: Seedling Blight / Leaf Blight / Leaf Spot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/ragi_diseases/crop_prot_crop%20diseases_cereals_ragi_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_ragi_foot_rot.txt",
+    "title": "Ragi Diseases: Foot Rot / Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/ragi_diseases/crop_prot_crop%20diseases_cereals_ragi_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_ragi_downy_mildew.txt",
+    "title": "Ragi Diseases: Downy Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/ragi_diseases/crop_prot_crop%20diseases_cereals_ragi_5.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "ragi"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_rice_blast.txt",
+    "title": "Rice Diseases: Blast",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/rice_diseases/rice_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_rice_brown_spot.txt",
+    "title": "Rice Diseases: Brown Spot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/rice_diseases/rice_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_rice_bacterial_leaf_blight.txt",
+    "title": "Rice Diseases: Bacterial Leaf Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/rice_diseases/rice_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_rice_sheath_blight.txt",
+    "title": "Rice Diseases: Sheath Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/rice_diseases/rice_6.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_rice_false_smut.txt",
+    "title": "Rice Diseases: False Smut",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/rice_diseases/rice_7.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "rice"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_maize_downy_mildew.txt",
+    "title": "Maize Diseases: Downy Mildew / Crazy Top",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "maize"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_maize_turcicum_blight.txt",
+    "title": "Maize Diseases: Turcicum Leaf Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "maize"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_maize_charcoal_rot.txt",
+    "title": "Maize Diseases: Charcoal Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "maize"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_jowar_downy_mildew.txt",
+    "title": "Sorghum (Jowar) Diseases: Downy Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sorghum_disease/sorghum_d5.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "jowar"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_jowar_rust.txt",
+    "title": "Sorghum (Jowar) Diseases: Rust",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sorghum_disease/sorghum_d6.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "jowar"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_jowar_grain_mold.txt",
+    "title": "Sorghum (Jowar) Diseases: Cereal Grain Molds",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sorghum_disease/sorghum_d8.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "jowar"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tur_dry_root_rot.txt",
+    "title": "Redgram (Tur) Diseases: Dry Root Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tur"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tur_fusarium_wilt.txt",
+    "title": "Redgram (Tur) Diseases: Fusarium Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d4.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tur"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tur_sterility_mosaic.txt",
+    "title": "Redgram (Tur) Diseases: Pigeonpea Sterility Mosaic",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d6.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tur"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_groundnut_collar_rot.txt",
+    "title": "Groundnut Diseases: Collar Rot / Root Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "groundnut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_sugarcane_smut.txt",
+    "title": "Sugarcane Diseases: Smut",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sugarcane_diseases/sugarcane_d2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "sugarcane"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_sugarcane_red_rot.txt",
+    "title": "Sugarcane Diseases: Red Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sugarcane_diseases/sugarcane_d4.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "sugarcane"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_sugarcane_wilt.txt",
+    "title": "Sugarcane Diseases: Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/sugarcane_diseases/sugarcane_d6.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "sugarcane"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_cotton_fusarium_wilt.txt",
+    "title": "Cotton Diseases: Fusarium Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "cotton"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_cotton_grey_mildew.txt",
+    "title": "Cotton Diseases: Grey or Areolate Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d4.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "cotton"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_cotton_bacterial_blight.txt",
+    "title": "Cotton Diseases: Bacterial Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d9.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "cotton"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tomato_damping_off.txt",
+    "title": "Tomato Diseases: Damping Off",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tomato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tomato_early_blight.txt",
+    "title": "Tomato Diseases: Early Blight (Alternaria solani)",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tomato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tomato_fusarium_wilt.txt",
+    "title": "Tomato Diseases: Fusarium Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tomato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_tomato_late_blight.txt",
+    "title": "Tomato Diseases: Late Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "tomato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_chilli_fruit_rot_dieback.txt",
+    "title": "Chilli Diseases: Fruit Rot and Die Back",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/chilli_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "chilli"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_chilli_powdery_mildew.txt",
+    "title": "Chilli Diseases: Powdery Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/chilli_diseases_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "chilli"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_chilli_leaf_curl.txt",
+    "title": "Chilli Diseases: Leaf Curl Virus",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/chilli_diseases_7.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "chilli"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_arecanut_anabe_roga.txt",
+    "title": "Arecanut Diseases: Foot Rot or Anabe Roga",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/arecanut_diseases_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "arecanut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_arecanut_yellow_leaf.txt",
+    "title": "Arecanut Diseases: Yellow Leaf Disease",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/arecanut_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "arecanut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_arecanut_koleroga.txt",
+    "title": "Arecanut Diseases: Mahali / Koleroga / Fruit Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/arecanut_diseases_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "arecanut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_arecanut_bud_rot.txt",
+    "title": "Arecanut Diseases: Bud Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/arecanut_diseases_4.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "arecanut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_coconut_tanjore_wilt.txt",
+    "title": "Coconut Diseases: Tanjore Wilt / Basal Stem End Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/coconut_diseases_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "coconut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_coconut_bud_rot.txt",
+    "title": "Coconut Diseases: Bud Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/coconut_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "coconut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_coconut_leaf_blight.txt",
+    "title": "Coconut Diseases: Leaf Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/coconut_diseases_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "coconut"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_banana_anthracnose.txt",
+    "title": "Banana Diseases: Anthracnose",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/banana_diseases/crop_prot_crop%20diseases_fruiits_banana_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "banana"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_banana_bunchy_top.txt",
+    "title": "Banana Diseases: Bunchy Top of Banana",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/banana_diseases/crop_prot_crop%20diseases_fruits_banana_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "banana"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_banana_panama_wilt.txt",
+    "title": "Banana Diseases: Panama Wilt",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/banana_diseases/crop_prot_crop%20diseases_fruits_banana_7.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "banana"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_grapes_downy_mildew.txt",
+    "title": "Grapes Diseases: Downy Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "grapes"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_grapes_powdery_mildew.txt",
+    "title": "Grapes Diseases: Powdery Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "grapes"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_grapes_anthracnose.txt",
+    "title": "Grapes Diseases: Bird's Eye Spot / Anthracnose",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "grapes"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_pomegranate_cercospora.txt",
+    "title": "Pomegranate Diseases: Cercospora Fruit Spot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/pomegranate_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "pomegranate"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_pomegranate_blight.txt",
+    "title": "Pomegranate Diseases: Leaf Spot or Bacterial Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/pomegranate_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "pomegranate"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_pomegranate_alternaria.txt",
+    "title": "Pomegranate Diseases: Alternaria Fruit Spot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/pomegranate_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "pomegranate"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_mango_anthracnose.txt",
+    "title": "Mango Diseases: Anthracnose",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/mango_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "mango"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_mango_powdery_mildew.txt",
+    "title": "Mango Diseases: Powdery Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/mango_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "mango"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_mango_malformation.txt",
+    "title": "Mango Diseases: Mango Malformation",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/mango_3.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "mango"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_potato_late_blight.txt",
+    "title": "Potato Diseases: Late Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "potato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_potato_early_blight.txt",
+    "title": "Potato Diseases: Early Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "potato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_potato_brown_rot.txt",
+    "title": "Potato Diseases: Brown Rot / Bangle Blight",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_6.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "potato"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_onion_basal_rot.txt",
+    "title": "Onion Diseases: Basal Rot",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/onion_diseases_1.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "onion"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_onion_downy_mildew.txt",
+    "title": "Onion Diseases: Downy Mildew",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/onion_diseases_2.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "onion"
+    ],
+    "language": "en"
+  },
+  {
+    "file": "tnau_onion_purple_blotch.txt",
+    "title": "Onion Diseases: Purple Blotch",
+    "publisher": "TNAU Agritech Portal",
+    "publish_date": "n.d.",
+    "url": "https://agritech.tnau.ac.in/crop_protection/onion_diseases_7.html",
+    "access_date": "2026-12-08",
+    "crops": [
+      "onion"
+    ],
+    "language": "en"
+  }
+]
