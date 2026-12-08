@@ -103,3 +103,5 @@ Required environment names: `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_FAST_MODEL`, `GR
 - Groq availability, weather API availability, and serverless cold starts affect latency.
 - The knowledge base is grounded in the committed official sources and may not cover every crop condition.
 - Vercel filesystem writes are prohibited at runtime; only committed read-only assets are used.
+
+thank you
