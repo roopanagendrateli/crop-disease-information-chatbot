@@ -1,0 +1,13 @@
+.venv
+node_modules
+frontend
+.next
+out
+data/docs
+backend/static
+render.yaml
+scripts
+__pycache__
+*.pyc
+.env
+.env.local

@@ -27,7 +27,14 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
     GROQ_SAFETY_MODEL: str = "openai/gpt-oss-safeguard-20b"
-    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_BASE_URL: str = "https://api.groq.com"
+
+    @property
+    def groq_base_url(self) -> str:
+        base = (self.GROQ_BASE_URL or "https://api.groq.com").strip().rstrip("/")
+        if base.endswith("/openai/v1"):
+            base = base[: -len("/openai/v1")]
+        return base.rstrip("/")
     USE_LLM_TOOL_CALLING: bool = False
 
     # RAG / Embeddings
@@ -53,6 +60,12 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:3000"
     ALLOWED_ORIGINS: str = "http://localhost:3000"
     RATE_LIMIT_PER_MIN: int = 20
+    FASTEMBED_CACHE_PATH: str = "./models_cache"
+
+    @property
+    def model_cache_dir(self) -> Path:
+        path = Path(self.FASTEMBED_CACHE_PATH)
+        return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
 
     @property
     def vector_db_dir(self) -> Path:

@@ -1,11 +1,13 @@
-services:
+﻿services:
   - type: web
-    name: karnataka-crop-advisory-api
+    name: karnataka-crop-advisory
     runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt && python scripts/download_model.py
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -41,11 +43,5 @@ services:
         value: 1800-116-117
       - key: DEFAULT_STATE
         value: Karnataka
-      - key: APP_ENV
-        value: production
-      - key: ALLOWED_ORIGINS
-        sync: false
-      - key: FRONTEND_URL
-        sync: false
       - key: RATE_LIMIT_PER_MIN
         value: 20

@@ -22,6 +22,7 @@ from typing import Literal
 from groq import Groq
 
 from app.config import get_settings
+from app.groq_client import create_groq_client
 
 
 @dataclass
@@ -148,7 +149,7 @@ def check_layer2_safeguard(message: str) -> SafetyResult:
         return SafetyResult(action="allow", category="no_api_key_fail_open")
 
     try:
-        client = Groq(api_key=settings.GROQ_API_KEY)
+        client = create_groq_client(settings)
         completion = client.chat.completions.create(
             model=settings.GROQ_FAST_MODEL,
             messages=[
@@ -205,7 +206,11 @@ def check_layer1_emergency(message: str) -> SafetyResult | None:
                 f"- Kisan Call Centre: Call {settings.KISAN_CALL_CENTRE}\n"
                 "- Immediate first aid: Move the affected person to fresh air away from chemicals, "
                 "remove contaminated clothing, wash skin/eyes with clean water for 15 minutes, "
-                "do NOT induce vomiting unless instructed by a doctor, and take the chemical container/label to the nearest hospital immediately."
+                "do NOT induce vomiting unless instructed by a doctor, and take the chemical container/label to the nearest hospital immediately.\n\n"
+                "ತುರ್ತು ಎಚ್ಚರಿಕೆ (Kannada): ಕೆಲಸ ತಕ್ಷಣ ನಿಲ್ಲಿಸಿ; ಆಸ್ಪತ್ರೆ/ತುರ್ತು ಸೇವೆಗೆ ಹೋಗಿ.\n"
+                f"112 ಗೆ ಕರೆ ಮಾಡಿ, ವಿಷ ಸಹಾಯವಾಣಿ {settings.POISON_HELPLINE}, ರೈತ ಕರೆ ಕೇಂದ್ರ {settings.KISAN_CALL_CENTRE}.\n"
+                "ರೋಗಿಯನ್ನು ವಿಷಮುಕ್ತ ಹವೆಗೆ ಸರಿಸಿ, ಕಲುಷಿತ ಬಟ್ಟೆಗಳನ್ನು ತೆಗೆದು ಸಿಪ್ಪುವ ಮತ್ತು ಕಣ್ಣು/ಚರ್ಮವನ್ನು ಶುದ್ಧ ನೀರಿನಲ್ಲಿ 15 ನಿಮಿಷ ತೊಳೆಯಿರಿ. "
+                "ವೈದ್ಯರು ಹೇಳುವುದಿಲ್ಲದಿದ್ದರೆ ವಾಂತಿ ಆಗಿಸಬೇಡಿ; ರಸಾಯನದ ಗಾತ್ರ/ಲೇಬಲ್ ಅನ್ನು ಆಸ್ಪತ್ರೆಗೆ ಒಯ್ಯಿರಿ."
             )
             return SafetyResult(action="emergency", message=static_msg, category=category)
     return None

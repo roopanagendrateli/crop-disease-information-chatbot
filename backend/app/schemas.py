@@ -13,11 +13,12 @@ class HistoryMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1, max_length=2000)
+    message: str = Field(..., min_length=1, max_length=1000)
     district: str = Field(default="Bengaluru Urban", max_length=100)
     crop: str = Field(default="ragi", max_length=80)
     growth_stage: str = Field(default="vegetative", max_length=80)
-    history: list[HistoryMessage] = Field(default_factory=list, max_length=20)
+    language: Literal["en", "kn"] = "en"
+    history: list[HistoryMessage] = Field(default_factory=list, max_length=6)
 
 
 class LikelyIssue(BaseModel):

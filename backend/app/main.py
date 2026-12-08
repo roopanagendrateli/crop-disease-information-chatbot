@@ -15,12 +15,18 @@ import asyncio
 import json
 import re
 import time
+import os
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 from groq import BadRequestError, Groq, RateLimitError
 from pydantic import ValidationError
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -28,7 +34,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import get_settings
-from app.rag.retriever import RetrievedChunk, _get_collection, retrieve
+from app.groq_client import create_groq_client, sanitize_groq_base_url
+from app.rag.retriever import RetrievedChunk, _get_embedder, _get_index, retrieve
 from app.safety.guard import check_layer1_fast, check_layer2_safeguard
 from app.schemas import (
     AdviceSection,
@@ -48,24 +55,62 @@ from app.tools.weather import (
 
 settings = get_settings()
 _groq_client: Groq | None = None
+_CHAT_CACHE: OrderedDict[tuple[Any, ...], tuple[float, ChatResponse]] = OrderedDict()
+_CHAT_CACHE_TTL_SECONDS = 3600
+_CHAT_CACHE_MAX = 200
 
 
 def _get_groq_client() -> Groq:
     global _groq_client
     if _groq_client is None:
-        _groq_client = Groq(api_key=settings.GROQ_API_KEY)
+        _groq_client = create_groq_client(settings)
     return _groq_client
 
 # Per-IP rate limiter (slowapi)
 limiter = Limiter(key_func=get_remote_address)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print(
+        f"[STARTUP] GROQ_BASE_URL={sanitize_groq_base_url(settings.GROQ_BASE_URL)} "
+        f"GROQ_MODEL={settings.GROQ_MODEL} GROQ_FAST_MODEL={settings.GROQ_FAST_MODEL} "
+        f"GROQ_SAFETY_MODEL={settings.GROQ_SAFETY_MODEL}"
+    )
+    try:
+        project_root = Path(__file__).resolve().parent.parent.parent
+        await run_in_threadpool(_get_index, str(project_root / "data" / "index"))
+        await run_in_threadpool(_get_embedder, settings.EMBEDDING_MODEL)
+        await run_in_threadpool(lambda: next(_get_embedder(settings.EMBEDDING_MODEL).embed(["crop disease warmup"])))
+        if settings.GROQ_API_KEY:
+            await run_in_threadpool(lambda: _get_groq_client().chat.completions.create(
+                model=settings.GROQ_FAST_MODEL,
+                messages=[{"role": "user", "content": "Reply OK."}],
+                max_completion_tokens=4,
+                temperature=0,
+            ))
+    except Exception as exc:
+        print(f"[WARMUP] startup warmup degraded: {exc}")
+    yield
+
+
 app = FastAPI(
     title="Karnataka Crop Disease Advisory API",
     description="RAG + Live Weather + Safety-screened Crop Disease Chatbot for Karnataka Farmers",
     version="1.0.0",
+    lifespan=lifespan,
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(GZipMiddleware, minimum_size=800)
+
+@app.middleware("http")
+async def response_time_header(request: Request, call_next):
+    started = time.perf_counter()
+    response = await call_next(request)
+    response.headers["X-Response-Time"] = f"{(time.perf_counter() - started) * 1000:.1f}ms"
+    if request.url.path.startswith("/_next/static/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
 
 app.add_middleware(
     CORSMiddleware,
@@ -362,7 +407,12 @@ def _run_groq_advisory(
         "4. Use simple, clear English suitable for farmers.\n"
         "5. If the symptom description is brief or ambiguous, include ONE clear follow_up_question; otherwise null.\n"
         "6. Summarize live weather, safe spraying window, and weather-based risk indicator (not a diagnosis) in weather_note.\n"
-        "7. Respond with a JSON object only matching the required schema."
+        "7. Respond with a JSON object only matching the required schema.\n"
+        + ("8. Write all advice fields, likely issue names, reasons, and weather_note in simple Kannada. "
+           "Keep crop/disease names also in English in brackets, and keep numbers and units unchanged.\n"
+           if req.language == "kn" else
+           "8. Write all advice fields, likely issue names, reasons, and weather_note in clear English.\n")
+        + "9. Keep emergency and safety messages separate and static; never invent diagnosis or pesticide dosages."
     )
 
     user_prompt = (
@@ -414,9 +464,10 @@ def _run_groq_advisory(
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    """Health check endpoint for Render."""
+    """Fast health check; does not touch Groq or load the embedding model."""
     try:
-        count = _get_collection(str(settings.vector_db_dir)).count()
+        _, chunks = _get_index(str(Path(__file__).resolve().parent.parent.parent / "data" / "index"))
+        count = len(chunks)
     except Exception:
         count = 0
     return {
@@ -433,8 +484,20 @@ def get_meta() -> dict[str, Any]:
         "state": settings.DEFAULT_STATE,
         "districts": DISTRICT_NAMES,
         "district_details": KARNATAKA_DISTRICTS,
+        "districts_kn": {name: name for name in DISTRICT_NAMES},
         "crops": SUPPORTED_CROPS,
+        "crops_kn": {
+            "ragi": "ರಾಗಿ", "rice": "ಭತ್ತ", "maize": "ಜೋಳ", "jowar": "ಜೋಲ", "tur": "ತೊಗರಿ",
+            "groundnut": "ಕಡಲೆಕಾಯಿ", "sugarcane": "ಕಬ್ಬು", "cotton": "ಹತ್ತಿ", "tomato": "ಟೊಮೆಟೊ",
+            "chilli": "ಮೆಣಸಿನಕಾಯಿ", "arecanut": "ಅಡಿಕೆ", "coconut": "ತೆಂಗಿನಕಾಯಿ", "banana": "ಬಾಳೆ",
+            "grapes": "ದ್ರಾಕ್ಷಿ", "pomegranate": "ದಾಳಿಂಬೆ", "mango": "ಮಾವು", "potato": "ಆಲೂಗಡ್ಡೆ",
+            "onion": "ಈರುಳ್ಳಿ",
+        },
         "growth_stages": GROWTH_STAGES,
+        "growth_stages_kn": {
+            "sowing": "ಬಿತ್ತನೆ", "vegetative": "ಸಸ್ಯ ಬೆಳವಣಿಗೆ", "flowering": "ಹೂಬಿಡುವ ಹಂತ",
+            "fruiting/grain filling": "ಕಾಯಿ/ಧಾನ್ಯ ತುಂಬುವ ಹಂತ", "harvest": "ಕೊಯ್ಲು",
+        },
         "contacts": {
             "kisan_call_centre": settings.KISAN_CALL_CENTRE,
             "emergency": settings.EMERGENCY_NUMBER,
@@ -443,9 +506,35 @@ def get_meta() -> dict[str, Any]:
     }
 
 
-@app.post("/api/chat", response_model=ChatResponse)
-@limiter.limit(f"{settings.RATE_LIMIT_PER_MIN}/minute")
-async def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
+@app.get("/api/weather/{district}")
+async def get_weather(district: str, crop: str = "ragi"):
+    bundle = await run_in_threadpool(fetch_district_weather_bundle, district, crop)
+    return bundle
+
+
+@app.get("/api/sources")
+def get_sources() -> dict[str, Any]:
+    sources_path = settings.docs_dir / "sources.json"
+    if not sources_path.exists():
+        return {"sources": [], "grouped_by_crop": {}}
+    data = json.loads(sources_path.read_text(encoding="utf-8"))
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    summary: list[dict[str, Any]] = []
+    for item in data:
+        source = {
+            "title": item.get("title", ""),
+            "publisher": item.get("publisher", ""),
+            "date": item.get("publish_date", "n.d."),
+            "crops": item.get("crops", []),
+            "url": item.get("url", ""),
+        }
+        summary.append(source)
+        for crop in source["crops"]:
+            grouped.setdefault(str(crop), []).append(source)
+    return {"sources": summary, "grouped_by_crop": grouped}
+
+
+async def _chat_impl(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
     """
     Main chat pipeline:
     1. Sync Layer 1 emergency/injection rules (immediate return on hit)
@@ -619,5 +708,61 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONRespon
         sources=_dedupe_sources(chunks[:4]),
         safety_notice=SAFETY_NOTICE,
         escalation=escalation,
-        plain_text=raw_text or "Unable to format structured advisory. Please contact your nearest KVK.",
+                plain_text=raw_text or "Unable to format structured advisory. Please contact your nearest KVK.",
     )
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+@limiter.limit(f"{settings.RATE_LIMIT_PER_MIN}/minute")
+async def chat(request: Request, body: ChatRequest) -> ChatResponse | JSONResponse:
+    body.message = body.message.strip()
+    if not body.message:
+        return JSONResponse(status_code=400, content={"detail": "Please describe your crop symptoms."})
+    key = (body.message.lower(), body.crop.lower(), body.district.lower(), body.growth_stage.lower(), body.language)
+    now = time.monotonic()
+    cached = _CHAT_CACHE.get(key)
+    if cached and now - cached[0] < _CHAT_CACHE_TTL_SECONDS:
+        _CHAT_CACHE.move_to_end(key)
+        return cached[1].model_copy(deep=True)
+    result = await _chat_impl(request, body)
+    if isinstance(result, ChatResponse):
+        _CHAT_CACHE[key] = (now, result.model_copy(deep=True))
+        while len(_CHAT_CACHE) > _CHAT_CACHE_MAX:
+            _CHAT_CACHE.popitem(last=False)
+    return result
+
+
+@app.post("/api/chat/stream")
+@limiter.limit(f"{settings.RATE_LIMIT_PER_MIN}/minute")
+async def chat_stream(request: Request, body: ChatRequest):
+    async def events():
+        yield "event: status\ndata: " + json.dumps({"step": "Checking safety"}, ensure_ascii=False) + "\n\n"
+        yield "event: status\ndata: " + json.dumps({"step": "Searching guidelines"}, ensure_ascii=False) + "\n\n"
+        l1 = check_layer1_fast(body.message)
+        if l1 is not None:
+            result = await chat(request, body)
+        else:
+            yield "event: status\ndata: " + json.dumps({"step": "Fetching weather"}, ensure_ascii=False) + "\n\n"
+            yield "event: status\ndata: " + json.dumps({"step": "Writing advice"}, ensure_ascii=False) + "\n\n"
+            result = await chat(request, body)
+        if isinstance(result, JSONResponse):
+            yield "event: error\ndata: " + json.dumps(json.loads(result.body), ensure_ascii=False) + "\n\n"
+        else:
+            payload = result.model_dump()
+            yield "event: context\ndata: " + json.dumps({
+                "sources": payload.get("sources", []),
+                "weather_note": payload.get("weather_note", ""),
+                "spray_window": payload.get("spray_window"),
+                "disease_risk": payload.get("disease_risk"),
+            }, ensure_ascii=False) + "\n\n"
+            yield "event: answer\ndata: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+STATIC_DIR = PROJECT_ROOT / "public"
+if not STATIC_DIR.exists():
+    STATIC_DIR = PROJECT_ROOT / "backend" / "static"
+if not os.getenv("VERCEL") and STATIC_DIR.exists():
+    app.mount("/", app=StaticFiles(directory=str(STATIC_DIR), html=True), name="frontend")

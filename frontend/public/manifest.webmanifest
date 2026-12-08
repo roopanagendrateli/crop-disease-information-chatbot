@@ -1,0 +1,10 @@
+{
+  "name": "KrishiMitra – Crop Disease Advisor",
+  "short_name": "KrishiMitra",
+  "description": "Karnataka crop health assistant",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ed",
+  "theme_color": "#166534",
+  "icons": []
+}

@@ -1,1 +1,1 @@
-"""RAG retrieval package (fastembed + ChromaDB)."""
+"""RAG retrieval package (FastEmbed + NumPy index)."""
