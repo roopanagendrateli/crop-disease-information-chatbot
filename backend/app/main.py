@@ -76,6 +76,9 @@ async def lifespan(app: FastAPI):
         f"GROQ_MODEL={settings.GROQ_MODEL} GROQ_FAST_MODEL={settings.GROQ_FAST_MODEL} "
         f"GROQ_SAFETY_MODEL={settings.GROQ_SAFETY_MODEL}"
     )
+        if os.getenv("VERCEL"):
+            yield
+            return
     try:
         project_root = Path(__file__).resolve().parent.parent.parent
         await run_in_threadpool(_get_index, str(project_root / "data" / "index"))
